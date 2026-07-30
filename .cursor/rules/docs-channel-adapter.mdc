@@ -1,0 +1,32 @@
+---
+description: docs/agents 渠道适配 — 三方平台接入写法
+globs: backend/**/channel/**/*.java,**/channel/**/*.java,**/*Channel*.java
+alwaysApply: false
+---
+
+# 具体索引(渠道适配)
+
+> 来源：`docs/agents/indexes/渠道适配.md` · 三方平台接入写法
+
+**原则**  
+入站回调、出站拼装、解析转换分开；入参用断言校验。
+
+**工具速查**  
+@Component；checkArgument；new + setter 落库或组装返回
+
+**禁止**  
+多种职责堆在一个类里且无分层
+
+**索引项(格式)**
+```java
+@Component
+@Slf4j
+public class XxxChannelService {
+    public Boolean save(XxxChannelReq req) {
+        checkArgument(StringUtil.isNotBlank(req.getBizId()), "bizId不能为空");
+        XxxDO row = new XxxDO();
+        row.setBizId(req.getBizId());
+        return xxxService.save(row);
+    }
+}
+```

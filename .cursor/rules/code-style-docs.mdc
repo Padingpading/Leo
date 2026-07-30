@@ -1,0 +1,46 @@
+---
+description: docs/agents 总原则；细则已按层拆到 docs-*.mdc（globs 自动注入）
+alwaysApply: true
+---
+
+# docs/agents 代码风格（Cursor）
+
+本仓库风格规范在 `docs/agents/`，由库导出。细则已同步为 `.cursor/rules/docs-*.mdc`，**改对应层文件时 Cursor 会按 globs 自动注入**，无需再手动 Read / `@`。
+
+## 自动已加载
+
+- 仓库根 `AGENTS.md`：原则 / 工具速查 / 禁止 + 索引表
+- 本文件（always）：提醒遵守 docs 风格
+- `docs-*.mdc`（globs）：改匹配文件时自动带上对应「具体索引」全文
+
+## docs 索引 ↔ Cursor 规则
+
+| 具体索引 | 规则文件 | 典型触发 |
+|----------|----------|----------|
+| 定时任务入口 | `docs-job-entry.mdc` | `*Job.java` / `**/job/**` |
+| 业务编排 | `docs-biz-orchestration.mdc` | `*BizService.java` / `**/biz/**` |
+| 后台编排 | `docs-admin-orchestration.mdc` | `**/service/**` / `*Manage.java` |
+| 数据服务 | `docs-data-service.mdc` | `*ServiceImpl.java` / `**/repository/**` |
+| 数据模型与 Mapper | `docs-data-model-mapper.mdc` | `**/entity/**` / `*DO.java` / `*Mapper*` |
+| 接口层 | `docs-controller.mdc` | `**/controller/**` |
+| 出站调用 | `docs-outbound-client.mdc` | `**/client/**` / `*Client.java` |
+| 渠道适配 | `docs-channel-adapter.mdc` | `**/channel/**` / `*Channel*` |
+| 过滤器与处理器 | `docs-filter-handler.mdc` | `*Filter.java` / `*Handler.java` |
+| 缓存与锁 | `docs-cache-lock.mdc` | `*Redis*` / `*Lock*` / `**/cache/**` |
+| 入参出参模型 | `docs-req-vo-dto.mdc` | `**/dto/**` / `*Req.java` / `*VO.java` |
+| 枚举与常量 | `docs-enum-constant.mdc` | `**/enums/**` / `*Enum.java` / `*Constants.java` |
+| 配置类 | `docs-config-properties.mdc` | `**/config/**` / `*Properties.java` |
+| 异常与返回体 | `docs-exception-result.mdc` | `**/exception/**` / `*Exception.java` |
+| 鉴权注解 | `docs-auth-annotation.mdc` | `**/security/**` / Controller |
+
+## 硬禁止（与 AGENTS.md 一致）
+
+- 不用 `@Builder`、构造器注入
+- 不用 `== null`、`Objects.requireNonNull`、`stream.toList()`（本库风格）
+- 接口层 / 定时入口不塞重业务
+- 出站调用吞异常返回默认值，不直接抛业务异常给调用方
+- 缓存 key 用常量 + `String.format`
+
+Leo 栈（JDK8 / Boot 2.7 / snake_case API）仍以根 `AGENTS.md` Hard bans 为准。
+
+库数据变更后：先 `export-agents` 更新 `docs/agents/`，再同步对应 `docs-*.mdc` 正文。

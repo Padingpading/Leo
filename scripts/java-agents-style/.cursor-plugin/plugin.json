@@ -1,0 +1,14 @@
+{
+    "name":  "java-agents-style",
+    "version":  "1.0.0",
+    "description":  "Java agents style rules synced from Leo style-configs API",
+    "author":  {
+                   "name":  "Leo"
+               },
+    "keywords":  [
+                     "java",
+                     "agents",
+                     "style",
+                     "rules"
+                 ]
+}

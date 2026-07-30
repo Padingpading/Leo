@@ -1,0 +1,27 @@
+:root {
+  --leo-bg: #f3f5f8;
+  --leo-sidebar: #1f2a44;
+  --leo-sidebar-active: #2d3d63;
+  --leo-primary: #2f6bff;
+  --leo-text: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--leo-text);
+  background: var(--leo-bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

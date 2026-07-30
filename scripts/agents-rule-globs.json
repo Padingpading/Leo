@@ -1,0 +1,71 @@
+{
+  "pluginName": "java-agents-style",
+  "description": "Java agents style rules synced from Leo style-configs API",
+  "overviewGlobs": "**/*.java",
+  "indexes": {
+    "定时任务入口": {
+      "file": "docs-job-entry.mdc",
+      "globs": "**/job/**/*.java,**/*Job.java"
+    },
+    "业务编排": {
+      "file": "docs-biz-orchestration.mdc",
+      "globs": "**/biz/**/*.java,**/*BizService.java"
+    },
+    "后台编排": {
+      "file": "docs-admin-orchestration.mdc",
+      "globs": "**/service/**/*.java,**/manage/**/*.java,**/*Manage.java"
+    },
+    "数据服务": {
+      "file": "docs-data-service.mdc",
+      "globs": "**/*ServiceImpl.java,**/repository/**/*.java,**/mapper/**/*.java"
+    },
+    "数据模型与 Mapper": {
+      "file": "docs-data-model-mapper.mdc",
+      "globs": "**/entity/**/*.java,**/dao/**/*.java,**/mapper/**/*.java,**/*DO.java,**/*Mapper.java,**/*Mapper.xml"
+    },
+    "数据模型与Mapper": {
+      "file": "docs-data-model-mapper.mdc",
+      "globs": "**/entity/**/*.java,**/dao/**/*.java,**/mapper/**/*.java,**/*DO.java,**/*Mapper.java,**/*Mapper.xml"
+    },
+    "接口层": {
+      "file": "docs-controller.mdc",
+      "globs": "**/controller/**/*.java"
+    },
+    "出站调用": {
+      "file": "docs-outbound-client.mdc",
+      "globs": "**/client/**/*.java,**/*Client.java"
+    },
+    "渠道适配": {
+      "file": "docs-channel-adapter.mdc",
+      "globs": "**/channel/**/*.java,**/*Channel*.java"
+    },
+    "过滤器与处理器": {
+      "file": "docs-filter-handler.mdc",
+      "globs": "**/filter/**/*.java,**/handler/**/*.java,**/*Filter.java,**/*Handler.java,**/*Process.java"
+    },
+    "缓存与锁": {
+      "file": "docs-cache-lock.mdc",
+      "globs": "**/cache/**/*.java,**/*Redis*.java,**/*Lock*.java"
+    },
+    "入参出参模型": {
+      "file": "docs-req-vo-dto.mdc",
+      "globs": "**/dto/**/*.java,**/req/**/*.java,**/vo/**/*.java,**/*Req.java,**/*VO.java,**/*DTO.java"
+    },
+    "枚举与常量": {
+      "file": "docs-enum-constant.mdc",
+      "globs": "**/enums/**/*.java,**/constant*/**/*.java,**/*Enum.java,**/*Constants.java,**/*Constant.java"
+    },
+    "配置类": {
+      "file": "docs-config-properties.mdc",
+      "globs": "**/config/**/*Properties.java,**/*Properties.java"
+    },
+    "异常与返回体": {
+      "file": "docs-exception-result.mdc",
+      "globs": "**/exception/**/*.java,**/*Exception.java,**/*Result.java,**/*ApiResponse.java"
+    },
+    "鉴权注解": {
+      "file": "docs-auth-annotation.mdc",
+      "globs": "**/security/**/*.java,**/controller/**/*.java,**/*Sign*.java"
+    }
+  }
+}

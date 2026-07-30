@@ -1,0 +1,35 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.war
+.classpath
+.project
+.settings/
+
+# Python (legacy)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+*.db
+
+# Node
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+# Keep shared PyCharm/IDEA run configs
+!.run/
+!.run/**
+
+# Logs
+*.log
+npm-debug.log*
