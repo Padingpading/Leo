@@ -63,9 +63,15 @@ public class CsItemService {
         int totalQuantity = all.stream().mapToInt(item -> Objects.nonNull(item.getQuantity()) ? item.getQuantity() : 0).sum();
         BigDecimal totalBuffAsk = sumDecimal(all.stream().map(CsItemOut::getBuffAskTotal).collect(Collectors.toList()));
         BigDecimal totalBuffBid = sumDecimal(all.stream().map(CsItemOut::getBuffBidTotal).collect(Collectors.toList()));
+        BigDecimal totalYoupin = sumDecimal(all.stream().map(CsItemOut::getYoupinTotal).collect(Collectors.toList()));
         BigDecimal totalSteam = sumDecimal(all.stream().map(CsItemOut::getSteamTotal).collect(Collectors.toList()));
         BigDecimal totalCost = sumDecimal(all.stream().map(CsItemOut::getCostTotal).collect(Collectors.toList()));
         BigDecimal totalSteamNet = totalSteam.multiply(STEAM_NET_RATE).setScale(2, RoundingMode.HALF_UP);
+        LocalDateTime lastSyncedAt = all.stream()
+                .map(CsItemOut::getPriceSyncedAt)
+                .filter(Objects::nonNull)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
 
         Map<String, List<CsItemOut>> byCategory = all.stream()
                 .collect(Collectors.groupingBy(item -> StringUtils.hasText(item.getCategory()) ? item.getCategory() : "其他"));
@@ -75,6 +81,7 @@ public class CsItemService {
                         .itemTypes(entry.getValue().size())
                         .quantity(entry.getValue().stream().mapToInt(i -> Objects.nonNull(i.getQuantity()) ? i.getQuantity() : 0).sum())
                         .buffAskTotal(sumDecimal(entry.getValue().stream().map(CsItemOut::getBuffAskTotal).collect(Collectors.toList())))
+                        .youpinTotal(sumDecimal(entry.getValue().stream().map(CsItemOut::getYoupinTotal).collect(Collectors.toList())))
                         .steamTotal(sumDecimal(entry.getValue().stream().map(CsItemOut::getSteamTotal).collect(Collectors.toList())))
                         .build())
                 .sorted(Comparator.comparing(CsItemStatsOut.CategoryStat::getSteamTotal).reversed())
@@ -85,9 +92,11 @@ public class CsItemService {
                 .totalQuantity(totalQuantity)
                 .totalBuffAsk(totalBuffAsk)
                 .totalBuffBid(totalBuffBid)
+                .totalYoupin(totalYoupin)
                 .totalSteam(totalSteam)
                 .totalSteamNet(totalSteamNet)
                 .totalCost(totalCost)
+                .lastSyncedAt(lastSyncedAt)
                 .categoryStats(categoryStats)
                 .build();
     }
@@ -103,6 +112,7 @@ public class CsItemService {
         item.setQuantity(Objects.nonNull(request.getQuantity()) ? request.getQuantity() : 0);
         item.setBuffAskPrice(request.getBuffAskPrice());
         item.setBuffBidPrice(request.getBuffBidPrice());
+        item.setYoupinPrice(request.getYoupinPrice());
         item.setSteamPrice(request.getSteamPrice());
         item.setCostPrice(request.getCostPrice());
         item.setRemark(request.getRemark());
@@ -135,6 +145,9 @@ public class CsItemService {
         }
         if (Objects.nonNull(request.getBuffBidPrice())) {
             item.setBuffBidPrice(request.getBuffBidPrice());
+        }
+        if (Objects.nonNull(request.getYoupinPrice())) {
+            item.setYoupinPrice(request.getYoupinPrice());
         }
         if (Objects.nonNull(request.getSteamPrice())) {
             item.setSteamPrice(request.getSteamPrice());
@@ -184,6 +197,10 @@ public class CsItemService {
             primary = Comparator.comparing(CsItemOut::getBuffAskTotal, decCmp);
         } else if ("buff_ask_price".equals(field)) {
             primary = Comparator.comparing(CsItemOut::getBuffAskPrice, decCmp);
+        } else if ("youpin_total".equals(field)) {
+            primary = Comparator.comparing(CsItemOut::getYoupinTotal, decCmp);
+        } else if ("youpin_price".equals(field)) {
+            primary = Comparator.comparing(CsItemOut::getYoupinPrice, decCmp);
         } else if ("steam_price".equals(field)) {
             primary = Comparator.comparing(CsItemOut::getSteamPrice, decCmp);
         } else if ("quantity".equals(field)) {
@@ -214,13 +231,16 @@ public class CsItemService {
                 .quantity(item.getQuantity())
                 .buffAskPrice(item.getBuffAskPrice())
                 .buffBidPrice(item.getBuffBidPrice())
+                .youpinPrice(item.getYoupinPrice())
                 .steamPrice(item.getSteamPrice())
                 .costPrice(item.getCostPrice())
                 .buffAskTotal(multiply(item.getBuffAskPrice(), qty))
                 .buffBidTotal(multiply(item.getBuffBidPrice(), qty))
+                .youpinTotal(multiply(item.getYoupinPrice(), qty))
                 .steamTotal(multiply(item.getSteamPrice(), qty))
                 .costTotal(multiply(item.getCostPrice(), qty))
                 .remark(item.getRemark())
+                .priceSyncedAt(item.getPriceSyncedAt())
                 .createdAt(item.getCreatedAt())
                 .updatedAt(item.getUpdatedAt())
                 .build();

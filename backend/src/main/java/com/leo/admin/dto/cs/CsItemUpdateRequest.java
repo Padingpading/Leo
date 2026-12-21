@@ -31,6 +31,8 @@ public class CsItemUpdateRequest {
 
     private BigDecimal buffBidPrice;
 
+    private BigDecimal youpinPrice;
+
     private BigDecimal steamPrice;
 
     private BigDecimal costPrice;

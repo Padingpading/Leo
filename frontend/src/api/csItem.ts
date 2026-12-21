@@ -6,6 +6,7 @@ import type {
   CsItemCreatePayload,
   CsItemStats,
   CsItemUpdatePayload,
+  CsPriceSyncResult,
   PageResult,
 } from '@/types'
 
@@ -54,5 +55,13 @@ export function deleteCsItemApi(itemId: number) {
   return request<null>({
     url: `/cs-items/${itemId}`,
     method: 'delete',
+  })
+}
+
+export function syncCsItemPricesApi() {
+  return request<CsPriceSyncResult>({
+    url: '/cs-items/sync-prices',
+    method: 'post',
+    timeout: 120000,
   })
 }

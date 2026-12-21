@@ -19,13 +19,16 @@ public class CsItemOut {
     private Integer quantity;
     private BigDecimal buffAskPrice;
     private BigDecimal buffBidPrice;
+    private BigDecimal youpinPrice;
     private BigDecimal steamPrice;
     private BigDecimal costPrice;
     private BigDecimal buffAskTotal;
     private BigDecimal buffBidTotal;
+    private BigDecimal youpinTotal;
     private BigDecimal steamTotal;
     private BigDecimal costTotal;
     private String remark;
+    private LocalDateTime priceSyncedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -141,13 +141,16 @@ export interface CsItem {
   quantity: number
   buff_ask_price?: number | string | null
   buff_bid_price?: number | string | null
+  youpin_price?: number | string | null
   steam_price?: number | string | null
   cost_price?: number | string | null
   buff_ask_total?: number | string | null
   buff_bid_total?: number | string | null
+  youpin_total?: number | string | null
   steam_total?: number | string | null
   cost_total?: number | string | null
   remark?: string | null
+  price_synced_at?: string | null
   created_at: string
   updated_at: string
 }
@@ -161,6 +164,7 @@ export interface CsItemCreatePayload {
   quantity: number
   buff_ask_price?: number | null
   buff_bid_price?: number | null
+  youpin_price?: number | null
   steam_price?: number | null
   cost_price?: number | null
   remark?: string
@@ -175,6 +179,7 @@ export interface CsItemUpdatePayload {
   quantity?: number
   buff_ask_price?: number | null
   buff_bid_price?: number | null
+  youpin_price?: number | null
   steam_price?: number | null
   cost_price?: number | null
   remark?: string
@@ -185,6 +190,7 @@ export interface CsItemCategoryStat {
   item_types: number
   quantity: number
   buff_ask_total: number | string
+  youpin_total: number | string
   steam_total: number | string
 }
 
@@ -193,8 +199,23 @@ export interface CsItemStats {
   total_quantity: number
   total_buff_ask: number | string
   total_buff_bid: number | string
+  total_youpin: number | string
   total_steam: number | string
   total_steam_net: number | string
   total_cost: number | string
+  last_synced_at?: string | null
   category_stats: CsItemCategoryStat[]
+}
+
+export interface CsPriceSyncResult {
+  running_skipped: boolean
+  total_items?: number
+  updated_items?: number
+  buff_hit_count?: number
+  youpin_hit_count?: number
+  steam_hit_count?: number
+  usd_to_cny?: number | string
+  synced_at?: string | null
+  duration_ms?: number
+  warnings?: string[]
 }

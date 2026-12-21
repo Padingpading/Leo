@@ -10,6 +10,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -45,6 +46,9 @@ public class CsItem extends TimestampEntity {
     @Column(name = "buff_bid_price", precision = 12, scale = 2)
     private BigDecimal buffBidPrice;
 
+    @Column(name = "youpin_price", precision = 12, scale = 2)
+    private BigDecimal youpinPrice;
+
     @Column(name = "steam_price", precision = 12, scale = 2)
     private BigDecimal steamPrice;
 
@@ -53,4 +57,7 @@ public class CsItem extends TimestampEntity {
 
     @Column(length = 512)
     private String remark;
+
+    @Column(name = "price_synced_at")
+    private LocalDateTime priceSyncedAt;
 }

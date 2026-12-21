@@ -12,14 +12,14 @@
         <el-card shadow="never" class="stat-card">
           <div class="stat-label">BUFF 在售总估值</div>
           <div class="stat-value primary">{{ formatMoney(stats.total_buff_ask) }}</div>
-          <div class="stat-sub">按当前筛选汇总</div>
+          <div class="stat-sub">求购保底 {{ formatMoney(stats.total_buff_bid) }}</div>
         </el-card>
       </el-col>
       <el-col :xs="12" :sm="6">
         <el-card shadow="never" class="stat-card">
-          <div class="stat-label">BUFF 求购保底</div>
-          <div class="stat-value warning">{{ formatMoney(stats.total_buff_bid) }}</div>
-          <div class="stat-sub">即时出货参考价</div>
+          <div class="stat-label">悠悠有品总估值</div>
+          <div class="stat-value warning">{{ formatMoney(stats.total_youpin) }}</div>
+          <div class="stat-sub">每 2 小时自动同步</div>
         </el-card>
       </el-col>
       <el-col :xs="12" :sm="6">
@@ -71,9 +71,11 @@
             <el-select v-model="query.sort_by" style="width: 140px" @change="handleSearch">
               <el-option label="Steam 小计" value="steam_total" />
               <el-option label="BUFF 小计" value="buff_ask_total" />
+              <el-option label="悠悠有品小计" value="youpin_total" />
               <el-option label="数量" value="quantity" />
               <el-option label="Steam 单价" value="steam_price" />
               <el-option label="BUFF 单价" value="buff_ask_price" />
+              <el-option label="悠悠有品单价" value="youpin_price" />
               <el-option label="更新时间" value="updated_at" />
             </el-select>
           </el-form-item>
@@ -88,7 +90,17 @@
             <el-button @click="handleReset">重置</el-button>
           </el-form-item>
         </el-form>
-        <el-button v-permission="'cs:create'" type="primary" @click="openCreate">新建饰品</el-button>
+        <div class="toolbar-actions">
+          <span v-if="stats.last_synced_at" class="sync-time">最近同步: {{ formatSyncTime(stats.last_synced_at) }}</span>
+          <el-button
+            v-permission="'cs:update'"
+            :loading="syncing"
+            @click="handleSyncPrices"
+          >
+            立即同步价格
+          </el-button>
+          <el-button v-permission="'cs:create'" type="primary" @click="openCreate">新建饰品</el-button>
+        </div>
       </div>
 
       <el-table v-loading="loading" :data="tableData" border stripe>
@@ -151,6 +163,16 @@
             <div v-if="row.buff_bid_price !== null && row.buff_bid_price !== undefined">
               <div>{{ formatMoney(row.buff_bid_total) }}</div>
               <div class="money-sub">单 {{ formatMoney(row.buff_bid_price) }}</div>
+            </div>
+            <span v-else class="muted">-</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="悠悠有品" width="135" align="right">
+          <template #default="{ row }">
+            <div v-if="row.youpin_price !== null && row.youpin_price !== undefined">
+              <div class="money-main youpin">{{ formatMoney(row.youpin_total) }}</div>
+              <div class="money-sub">单 {{ formatMoney(row.youpin_price) }}</div>
             </div>
             <span v-else class="muted">-</span>
           </template>
@@ -257,7 +279,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="12">
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="BUFF 在售">
               <el-input-number
                 v-model="form.buff_ask_price"
@@ -269,7 +291,7 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="BUFF 求购">
               <el-input-number
                 v-model="form.buff_bid_price"
@@ -281,7 +303,21 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+        </el-row>
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="悠悠有品">
+              <el-input-number
+                v-model="form.youpin_price"
+                :min="0"
+                :precision="2"
+                :step="0.1"
+                controls-position="right"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="Steam 单价">
               <el-input-number
                 v-model="form.steam_price"
@@ -314,6 +350,7 @@ import {
   deleteCsItemApi,
   getCsItemStatsApi,
   listCsItemsApi,
+  syncCsItemPricesApi,
   updateCsItemApi,
 } from '@/api/csItem'
 import type { CsItem, CsItemStats } from '@/types'
@@ -321,6 +358,7 @@ import type { CsItem, CsItemStats } from '@/types'
 const CATEGORY_OPTIONS = ['印花', '武器箱/胶囊', '武器皮肤', '涂鸦', '音乐盒', '探员', '布章', '挂件', '不可交易/纪念品', '其他']
 
 const loading = ref(false)
+const syncing = ref(false)
 const submitting = ref(false)
 const tableData = ref<CsItem[]>([])
 const total = ref(0)
@@ -334,9 +372,11 @@ const stats = ref<CsItemStats>({
   total_quantity: 0,
   total_buff_ask: 0,
   total_buff_bid: 0,
+  total_youpin: 0,
   total_steam: 0,
   total_steam_net: 0,
   total_cost: 0,
+  last_synced_at: null,
   category_stats: [],
 })
 
@@ -358,6 +398,7 @@ const form = reactive({
   quantity: 0,
   buff_ask_price: undefined as number | undefined,
   buff_bid_price: undefined as number | undefined,
+  youpin_price: undefined as number | undefined,
   steam_price: undefined as number | undefined,
   cost_price: undefined as number | undefined,
   remark: '',
@@ -380,6 +421,28 @@ function formatMoney(v: number | string | null | undefined): string {
 
 function formatInt(v: number | string | null | undefined): string {
   return Math.round(toNum(v)).toLocaleString('zh-CN')
+}
+
+function formatSyncTime(v: string | null | undefined): string {
+  if (!v) return '-'
+  return v.replace('T', ' ').slice(0, 19)
+}
+
+async function handleSyncPrices() {
+  syncing.value = true
+  try {
+    const res = await syncCsItemPricesApi()
+    if (res.running_skipped) {
+      ElMessage.warning('价格同步任务正在运行中，请稍后再试')
+      return
+    }
+    ElMessage.success(
+      `同步完成：更新 ${res.updated_items ?? 0} 种（BUFF ${res.buff_hit_count ?? 0} / 悠悠 ${res.youpin_hit_count ?? 0} / Steam ${res.steam_hit_count ?? 0}）`
+    )
+    refreshAll()
+  } finally {
+    syncing.value = false
+  }
 }
 
 function categoryTagType(category: string): 'primary' | 'success' | 'warning' | 'info' | 'danger' {
@@ -448,6 +511,7 @@ function resetForm() {
   form.quantity = 0
   form.buff_ask_price = undefined
   form.buff_bid_price = undefined
+  form.youpin_price = undefined
   form.steam_price = undefined
   form.cost_price = undefined
   form.remark = ''
@@ -471,6 +535,7 @@ function openEdit(row: CsItem) {
   form.quantity = row.quantity ?? 0
   form.buff_ask_price = row.buff_ask_price !== null && row.buff_ask_price !== undefined ? Number(row.buff_ask_price) : undefined
   form.buff_bid_price = row.buff_bid_price !== null && row.buff_bid_price !== undefined ? Number(row.buff_bid_price) : undefined
+  form.youpin_price = row.youpin_price !== null && row.youpin_price !== undefined ? Number(row.youpin_price) : undefined
   form.steam_price = row.steam_price !== null && row.steam_price !== undefined ? Number(row.steam_price) : undefined
   form.cost_price = row.cost_price !== null && row.cost_price !== undefined ? Number(row.cost_price) : undefined
   form.remark = row.remark || ''
@@ -490,6 +555,7 @@ async function handleSubmit() {
     quantity: form.quantity,
     buff_ask_price: form.buff_ask_price ?? null,
     buff_bid_price: form.buff_bid_price ?? null,
+    youpin_price: form.youpin_price ?? null,
     steam_price: form.steam_price ?? null,
     cost_price: form.cost_price ?? null,
     remark: form.remark || undefined,
@@ -627,6 +693,21 @@ onMounted(() => {
 
 .money-main.steam {
   color: #059669;
+}
+
+.money-main.youpin {
+  color: #d97706;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sync-time {
+  font-size: 12px;
+  color: #6b7280;
 }
 
 .money-sub {

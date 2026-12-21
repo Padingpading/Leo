@@ -6,7 +6,9 @@ import com.leo.admin.dto.cs.CsItemCreateRequest;
 import com.leo.admin.dto.cs.CsItemOut;
 import com.leo.admin.dto.cs.CsItemStatsOut;
 import com.leo.admin.dto.cs.CsItemUpdateRequest;
+import com.leo.admin.dto.cs.CsPriceSyncResultOut;
 import com.leo.admin.security.RequirePermission;
+import com.leo.admin.service.CsItemPriceSyncService;
 import com.leo.admin.service.CsItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -31,6 +33,9 @@ public class CsItemController {
 
     @Autowired
     private CsItemService csItemService;
+
+    @Autowired
+    private CsItemPriceSyncService csItemPriceSyncService;
 
     @GetMapping
     @RequirePermission("cs:list")
@@ -80,5 +85,11 @@ public class CsItemController {
     public ApiResponse<Void> delete(@PathVariable Integer itemId) {
         csItemService.deleteItem(itemId);
         return ApiResponse.ok(null, "CS item deleted");
+    }
+
+    @PostMapping("/sync-prices")
+    @RequirePermission("cs:update")
+    public ApiResponse<CsPriceSyncResultOut> syncPrices() {
+        return ApiResponse.ok(csItemPriceSyncService.syncPrices(), "Price sync finished");
     }
 }
