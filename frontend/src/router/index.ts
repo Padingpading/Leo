@@ -46,6 +46,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/standards/CodeStandardsView.vue'),
         meta: { title: '规范配置' },
       },
+      {
+        path: 'cs-items',
+        name: 'CsItems',
+        component: () => import('@/views/cs/CsItemListView.vue'),
+        meta: { title: 'CS 饰品列表', permission: 'cs:list' },
+      },
     ],
   },
   {

@@ -130,3 +130,71 @@ export interface MovieUpdatePayload {
   description?: string
   is_active?: boolean
 }
+
+export interface CsItem {
+  id: number
+  name: string
+  market_hash_name?: string | null
+  category: string
+  wear?: string | null
+  image_url?: string | null
+  quantity: number
+  buff_ask_price?: number | string | null
+  buff_bid_price?: number | string | null
+  steam_price?: number | string | null
+  cost_price?: number | string | null
+  buff_ask_total?: number | string | null
+  buff_bid_total?: number | string | null
+  steam_total?: number | string | null
+  cost_total?: number | string | null
+  remark?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CsItemCreatePayload {
+  name: string
+  market_hash_name?: string
+  category: string
+  wear?: string
+  image_url?: string
+  quantity: number
+  buff_ask_price?: number | null
+  buff_bid_price?: number | null
+  steam_price?: number | null
+  cost_price?: number | null
+  remark?: string
+}
+
+export interface CsItemUpdatePayload {
+  name?: string
+  market_hash_name?: string
+  category?: string
+  wear?: string
+  image_url?: string
+  quantity?: number
+  buff_ask_price?: number | null
+  buff_bid_price?: number | null
+  steam_price?: number | null
+  cost_price?: number | null
+  remark?: string
+}
+
+export interface CsItemCategoryStat {
+  category: string
+  item_types: number
+  quantity: number
+  buff_ask_total: number | string
+  steam_total: number | string
+}
+
+export interface CsItemStats {
+  item_types: number
+  total_quantity: number
+  total_buff_ask: number | string
+  total_buff_bid: number | string
+  total_steam: number | string
+  total_steam_net: number | string
+  total_cost: number | string
+  category_stats: CsItemCategoryStat[]
+}

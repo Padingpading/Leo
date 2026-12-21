@@ -21,6 +21,10 @@
           <el-icon><Key /></el-icon>
           <span>角色管理</span>
         </el-menu-item>
+        <el-menu-item v-if="authStore.hasPermission('cs:list')" index="/cs-items">
+          <el-icon><Box /></el-icon>
+          <span>CS 饰品列表</span>
+        </el-menu-item>
         <el-sub-menu index="code-style">
           <template #title>
             <el-icon><Brush /></el-icon>

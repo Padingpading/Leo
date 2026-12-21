@@ -44,7 +44,12 @@ public class DataInitializer implements ApplicationRunner {
             new String[]{"movie:read", "View movie"},
             new String[]{"movie:create", "Create movie"},
             new String[]{"movie:update", "Update movie"},
-            new String[]{"movie:delete", "Delete movie"}
+            new String[]{"movie:delete", "Delete movie"},
+            new String[]{"cs:list", "List CS items"},
+            new String[]{"cs:read", "View CS item"},
+            new String[]{"cs:create", "Create CS item"},
+            new String[]{"cs:update", "Update CS item"},
+            new String[]{"cs:delete", "Delete CS item"}
     );
 
     private final PermissionRepository permissionRepository;
